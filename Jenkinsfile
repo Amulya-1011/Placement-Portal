@@ -49,11 +49,16 @@ pipeline {
                 withCredentials([
                     string(
                         credentialsId: 'placement-jwt-secret',
-                        variable: 'JWT_SECRET'
+                        variable: 'PLACEMENT_JWT_SECRET'
                     )
                 ]) {
                     sh '''
                         set -eu
+
+                        if [ -z "${PLACEMENT_JWT_SECRET:-}" ]; then
+                            echo "ERROR: Jenkins deployment credential is missing."
+                            exit 1
+                        fi
 
                         IMAGE="placement-portal-backend:${BUILD_NUMBER}"
 
@@ -67,7 +72,7 @@ pipeline {
                             -p 5002:5000 \
                             -e PORT=5000 \
                             -e MONGO_URI=mongodb://mongodb-placement:27017/placement_portal \
-                            -e JWT_SECRET="$JWT_SECRET" \
+                            -e JWT_SECRET="$PLACEMENT_JWT_SECRET" \
                             "$IMAGE"
 
                         echo "Checking candidate health..."
@@ -102,11 +107,11 @@ pipeline {
                             -p 5001:5000 \
                             -e PORT=5000 \
                             -e MONGO_URI=mongodb://mongodb-placement:27017/placement_portal \
-                            -e JWT_SECRET="$JWT_SECRET" \
+                            -e JWT_SECRET="$PLACEMENT_JWT_SECRET" \
                             --restart unless-stopped \
                             "$IMAGE"; then
 
-                            echo "Deployment failed. Rolling back..."
+                            echo "Deployment failed. Restoring previous backend."
 
                             docker rename placement-backend-previous placement-backend
                             docker start placement-backend
@@ -127,7 +132,7 @@ pipeline {
                         done
 
                         if [ "$HEALTHY" -ne 1 ]; then
-                            echo "Production deployment failed. Restoring previous backend."
+                            echo "Production health check failed. Rolling back."
 
                             docker logs placement-backend || true
                             docker rm -f placement-backend || true
