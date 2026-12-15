@@ -6,10 +6,6 @@ pipeline {
         nodejs 'NodeJS-24'
     }
 
-    environment {
-        BACKEND_DIR = 'backend'
-    }
-
     stages {
         stage('Checkout') {
             steps {
@@ -21,7 +17,7 @@ pipeline {
         stage('Install Dependencies') {
             steps {
                 dir('backend') {
-                    bat 'npm ci'
+                    sh 'npm ci'
                 }
             }
         }
@@ -29,14 +25,14 @@ pipeline {
         stage('Security Audit') {
             steps {
                 dir('backend') {
-                    bat 'npm audit --audit-level=high'
+                    sh 'npm audit --audit-level=high'
                 }
             }
         }
 
         stage('Build Docker Image') {
             steps {
-                bat 'docker build -t placement-portal-backend:%BUILD_NUMBER% ./backend'
+                sh 'docker build -t placement-portal-backend:${BUILD_NUMBER} ./backend'
             }
         }
     }
@@ -45,6 +41,7 @@ pipeline {
         success {
             echo 'CI/CD pipeline completed successfully!'
         }
+
         failure {
             echo 'Pipeline failed. Check the stage logs.'
         }
