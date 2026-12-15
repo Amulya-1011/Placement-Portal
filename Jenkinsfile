@@ -22,6 +22,14 @@ pipeline {
             }
         }
 
+        stage('Automated Tests') {
+            steps {
+                dir('backend') {
+                    sh 'npm test'
+                }
+            }
+        }
+
         stage('Security Audit') {
             steps {
                 dir('backend') {
@@ -36,15 +44,6 @@ pipeline {
             }
         }
     }
-
-stage('Automated Tests') {
-    steps {
-        dir('backend') {
-            sh 'npm test'
-        }
-    }
-}
-
 
     post {
         success {
