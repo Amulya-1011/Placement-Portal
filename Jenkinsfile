@@ -83,12 +83,13 @@ pipeline {
                         done
 
                         if [ "$HEALTHY" -ne 1 ]; then
+                            echo "Candidate deployment failed."
                             docker logs placement-backend-candidate || true
-                            docker rm -f placement-backend-candidate
+                            docker rm -f placement-backend-candidate || true
                             exit 1
                         fi
 
-                        echo "Candidate is healthy."
+                        echo "Candidate deployment is healthy."
 
                         docker rm -f placement-backend-previous 2>/dev/null || true
 
@@ -105,11 +106,11 @@ pipeline {
                             --restart unless-stopped \
                             "$IMAGE"; then
 
-                            echo "Deployment failed. Restoring previous backend."
+                            echo "Deployment failed. Rolling back..."
 
                             docker rename placement-backend-previous placement-backend
                             docker start placement-backend
-                            docker rm -f placement-backend-candidate
+                            docker rm -f placement-backend-candidate || true
                             exit 1
                         fi
 
@@ -126,13 +127,13 @@ pipeline {
                         done
 
                         if [ "$HEALTHY" -ne 1 ]; then
-                            echo "Production health check failed. Rolling back."
+                            echo "Production deployment failed. Restoring previous backend."
 
                             docker logs placement-backend || true
-                            docker rm -f placement-backend
+                            docker rm -f placement-backend || true
                             docker rename placement-backend-previous placement-backend
                             docker start placement-backend
-                            docker rm -f placement-backend-candidate
+                            docker rm -f placement-backend-candidate || true
                             exit 1
                         fi
 
