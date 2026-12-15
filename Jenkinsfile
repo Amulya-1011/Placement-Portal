@@ -37,6 +37,15 @@ pipeline {
         }
     }
 
+stage('Automated Tests') {
+    steps {
+        dir('backend') {
+            sh 'npm test'
+        }
+    }
+}
+
+
     post {
         success {
             echo 'CI/CD pipeline completed successfully!'
