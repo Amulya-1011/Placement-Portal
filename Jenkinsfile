@@ -53,7 +53,7 @@ pipeline {
 
                         if errorlevel 1 exit /b 1
 
-                        timeout /t 15 /nobreak >nul
+                        ping -n 16 127.0.0.1 >nul
 
                         docker exec placement-backend-candidate node -e "fetch('http://127.0.0.1:5000/health').then(r => r.json()).then(d => { console.log(d); if (d.status !== 'UP') process.exit(1); }).catch(() => process.exit(1));"
 
