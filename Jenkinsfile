@@ -16,7 +16,7 @@ pipeline {
                     bat 'npm ci'
                 }
 
-                bat 'docker build -t placement-portal-backend:${BUILD_NUMBER} ./backend'
+                bat "docker build -t placement-portal-backend:%BUILD_NUMBER% ./backend"
             }
         }
 
