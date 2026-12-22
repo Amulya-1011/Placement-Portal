@@ -13,18 +13,18 @@ pipeline {
                 checkout scm
 
                 dir('backend') {
-                    sh 'npm ci'
+                    bat 'npm ci'
                 }
 
-                sh 'docker build -t placement-portal-backend:${BUILD_NUMBER} ./backend'
+                bat 'docker build -t placement-portal-backend:${BUILD_NUMBER} ./backend'
             }
         }
 
         stage('Test & Security') {
             steps {
                 dir('backend') {
-                    sh 'npm test'
-                    sh 'npm audit --audit-level=high'
+                    bat 'npm test'
+                    bat 'npm audit --audit-level=high'
                 }
             }
         }
@@ -37,7 +37,7 @@ pipeline {
                         variable: 'JWT_SECRET'
                     )
                 ]) {
-                    sh '''
+                    bat '''
                         set -e
 
                         echo "Starting candidate deployment..."
